@@ -8,7 +8,7 @@
 
 Les objectifs de couverture de 159 271 fiches françaises et 135 969 entrées anglaises restent en cours. Les inventaires externes ne sont pas des mots Vaeltharyn supplémentaires. Les nouvelles entrées apparaissent automatiquement sous `lab_dictionary` dans la recherche du Lab. / The coverage targets of 159,271 French records and 135,969 English entries remain incomplete. External inventories are not additional Vaeltharyn words. New entries are automatically returned under `lab_dictionary` by Lab queries.
 
-[Français](lab/docs/fr/README.md) · [English](lab/docs/en/README.md) · [Changements / Changes](lab/docs/fr/batch-001.md) · [Contextes / Contexts](lab/docs/fr/contexts.md)
+[Français](lab/docs/fr/README.md) · [English](lab/docs/en/README.md) · [Changements / Changes](lab/docs/batch-001.md) · [Contextes / Contexts](lab/docs/contexts.md)
 
 | Ensemble / Layer | Volume |
 |---|---:|

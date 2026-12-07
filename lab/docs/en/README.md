@@ -63,4 +63,4 @@ python -m unittest discover -s lab/tests -v
 python lab/scripts/lab.py export
 ```
 
-[Proposed changes](batch-001.md) · [Documented contexts](contexts.md) · [Source licenses](../../LICENSES.md). The review ZIP contains the ledger and both case sets; the baseline and raw inventories are distributed separately. No tool automatically promotes a proposal.
+[Proposed changes](../batch-001.md) · [Documented contexts](../contexts.md) · [Source licenses](../../LICENSES.md). The review ZIP contains the ledger and both case sets; the baseline and raw inventories are distributed separately. No tool automatically promotes a proposal.

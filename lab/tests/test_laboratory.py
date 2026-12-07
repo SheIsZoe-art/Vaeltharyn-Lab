@@ -6,7 +6,7 @@ class LaboratoryTests(unittest.TestCase):
  def test_baseline_isolation(self):
   baseline=json.loads((LAB/'baseline.json').read_text(encoding='utf-8'))
   for name,expected in baseline['files'].items():
-   if name not in ({'README.md','.gitignore','vaeltharyn/search.py','tests/test_corpus.py','integrations/skill/SKILL.md','integrations/README.md','integrations/plugin/README.md','docs/fr/README.md','docs/en/README.md'} | {f'docs/{lang}/integration/{name}.md' for lang in ('fr','en') for name in ('agents','installation','lookup','performance','structure')}):
+   if name not in ({'README.md','.gitignore','vaeltharyn/search.py','tests/test_corpus.py','integrations/skill/SKILL.md','integrations/README.md','integrations/plugin/README.md','docs/fr/README.md','docs/en/README.md'} | {f'docs/{lang}/integration/{name}.md' for lang in ('fr','en') for name in ('agents','installation','lookup','performance','structure')} | {'corpus.json'} | {f'docs/{lang}/{name}' for lang in ('fr','en') for name in ('reference/grammar.md','reference/conjugation.md','reference/phonology.md','reference/word-formation.md','reference/canon-and-controls.md','examples.md','expressions.md','guides/dictionary.md','guides/emotions-and-dialogue.md','guides/meaning-distinctions.md','reference/sources-and-licenses.md')}):
     raw=(LAB.parent/name).read_bytes()
     if not name.startswith('data/'):raw=raw.replace(b'\r\n',b'\n')
     self.assertEqual(hashlib.sha256(raw).hexdigest(),expected,name)

@@ -182,18 +182,35 @@ def paradigm(root,lang,words):
                 results[current]+=line
     return {'edition':m['corpus_version'],'language':lang,'paradigms':results,'scope':'Written reference tables only; missing table does not imply invalid verb.'}
 
+def rules(root,lang,sections):
+    m=manifest(root)
+    path=root/m['resources']['grammar'][lang]
+    allowed={'grammar','conjugation','phonology','word-formation','canon-and-controls'}
+    if not set(sections)<=allowed:raise ValueError('Unknown rule section')
+    result={key:'' for key in sections}
+    current=None
+    for line in path.read_text(encoding='utf-8').splitlines(keepends=True):
+        if line.startswith('<a id="'):
+            current=line.split('"')[1]
+        elif current in result:result[current]+=line
+    if not all(result.values()):raise ValueError('Missing rule section')
+    return {'edition':m['corpus_version'],'language':lang,'rules':result}
+
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('terms',nargs='*');parser.add_argument('--lang',choices=['fr','en','vh'])
     parser.add_argument('--root',type=Path);parser.add_argument('--limit',type=int,default=8);parser.add_argument('--full',action='store_true')
     group=parser.add_mutually_exclusive_group();group.add_argument('--contains',action='store_true');group.add_argument('--prefix',action='store_true')
-    parser.add_argument('--paradigm',action='store_true',help='Retrieve selected written verb tables');parser.add_argument('--context',action='store_true',help='Compact JSON for agents with explicit truncation flags');parser.add_argument('--info',action='store_true');parser.add_argument('--build-index',action='store_true')
+    parser.add_argument('--rules',action='store_true',help='Retrieve selected linguistic rule sections');parser.add_argument('--paradigm',action='store_true',help='Retrieve selected written verb tables');parser.add_argument('--context',action='store_true',help='Compact JSON for agents with explicit truncation flags');parser.add_argument('--info',action='store_true');parser.add_argument('--build-index',action='store_true')
     a=parser.parse_args(argv)
     if not 1<=a.limit<=100:parser.error('--limit must be between 1 and 100')
     try:
         root=root_path(a.root)
         if a.build_index:out={'index':str(build(root))}
         elif a.info:out=manifest(root)
+        elif a.rules:
+            if a.lang not in ('fr','en') or not a.terms:parser.error('--rules requires --lang fr or en and section names')
+            out=rules(root,a.lang,a.terms)
         elif a.paradigm:
             if a.lang not in ('fr','en') or not a.terms:parser.error('--paradigm requires --lang fr or en and verb lemmas')
             out=paradigm(root,a.lang,a.terms)

@@ -43,24 +43,24 @@
   ],
   "resources": {
     "phonology": {
-      "fr": "docs/fr/reference/phonology.md",
-      "en": "docs/en/reference/phonology.md"
+      "fr": "docs/fr/reference/linguistics.md",
+      "en": "docs/en/reference/linguistics.md"
     },
     "grammar": {
-      "fr": "docs/fr/reference/grammar.md",
-      "en": "docs/en/reference/grammar.md"
+      "fr": "docs/fr/reference/linguistics.md",
+      "en": "docs/en/reference/linguistics.md"
     },
     "conjugation": {
-      "fr": "docs/fr/reference/conjugation.md",
-      "en": "docs/en/reference/conjugation.md"
+      "fr": "docs/fr/reference/linguistics.md",
+      "en": "docs/en/reference/linguistics.md"
     },
     "word_formation": {
-      "fr": "docs/fr/reference/word-formation.md",
-      "en": "docs/en/reference/word-formation.md"
+      "fr": "docs/fr/reference/linguistics.md",
+      "en": "docs/en/reference/linguistics.md"
     },
     "canon": {
-      "fr": "docs/fr/reference/canon-and-controls.md",
-      "en": "docs/en/reference/canon-and-controls.md"
+      "fr": "docs/fr/reference/linguistics.md",
+      "en": "docs/en/reference/linguistics.md"
     },
     "paradigms": {
       "fr": "docs/fr/reference/verb-paradigms.md",
@@ -128,25 +128,17 @@
     "docs/en/guides/dictionary.md",
     "docs/en/guides/emotions-and-dialogue.md",
     "docs/en/guides/meaning-distinctions.md",
-    "docs/en/reference/canon-and-controls.md",
-    "docs/en/reference/conjugation.md",
-    "docs/en/reference/grammar.md",
-    "docs/en/reference/phonology.md",
+    "docs/en/reference/linguistics.md",
     "docs/en/reference/sources-and-licenses.md",
     "docs/en/reference/verb-paradigms.md",
-    "docs/en/reference/word-formation.md",
     "docs/fr/README.md",
     "docs/fr/examples.md",
     "docs/fr/expressions.md",
     "docs/fr/guides/dictionary.md",
     "docs/fr/guides/emotions-and-dialogue.md",
     "docs/fr/guides/meaning-distinctions.md",
-    "docs/fr/reference/canon-and-controls.md",
-    "docs/fr/reference/conjugation.md",
-    "docs/fr/reference/grammar.md",
-    "docs/fr/reference/phonology.md",
+    "docs/fr/reference/linguistics.md",
     "docs/fr/reference/sources-and-licenses.md",
-    "docs/fr/reference/verb-paradigms.md",
-    "docs/fr/reference/word-formation.md"
+    "docs/fr/reference/verb-paradigms.md"
   ]
 }

@@ -63,4 +63,4 @@ python -m unittest discover -s lab/tests -v
 python lab/scripts/lab.py export
 ```
 
-[Changements proposés](batch-001.md) · [Contextes documentés](contexts.md) · [Sources et licences](../../LICENSES.md). Le ZIP de revue contient la table centrale et les deux ensembles de cas ; la base stable et les inventaires sources sont distribués séparément. Aucun outil ne promeut automatiquement une proposition.
+[Changements proposés](../batch-001.md) · [Contextes documentés](../contexts.md) · [Sources et licences](../../LICENSES.md). Le ZIP de revue contient la table centrale et les deux ensembles de cas ; la base stable et les inventaires sources sont distribués séparément. Aucun outil ne promeut automatiquement une proposition.
