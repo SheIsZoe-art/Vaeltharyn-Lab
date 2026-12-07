@@ -66,6 +66,14 @@ class CorpusTests(unittest.TestCase):
   r=lookup(ROOT,'fr',['Gognand'],100)['results']['Gognand'];self.assertTrue(any(not e['vaeltharyn'] for e in r['expressions']))
   r=lookup(ROOT,'vh',['Thalen moelom!'],100)['results']['Thalen moelom!'];self.assertTrue({'weird_warning','unusual'}<={e.get('key') for e in r['expressions']})
   self.assertEqual(lookup(ROOT,'en',['zoea'])['results']['zoea']['entries'][0]['word'],'soethik')
+ def test_targeted_rules(self):
+  from vaeltharyn.search import rules
+  for lang in ('fr','en'):
+   result=rules(ROOT,lang,['grammar','conjugation'])['rules']
+   self.assertEqual(set(result),{'grammar','conjugation'})
+   self.assertIn('thaerar',result['conjugation'])
+   self.assertNotIn('<a id=',result['grammar'])
+   with self.assertRaises(ValueError):rules(ROOT,lang,['unknown'])
  def test_targeted_paradigms(self):
   from vaeltharyn.search import paradigm
   for lang in ('fr','en'):
