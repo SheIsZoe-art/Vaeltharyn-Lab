@@ -2,7 +2,7 @@
 
 Version 1.1.0. **256 verbs**, each with 54 finished shapes: **13.824 forms** These forms are not counted as entries in the dictionary. The 83 initial verbs are retained. The new verbs have the proposed extension status.
 
-Formula: temporal prefix + radical + fashion mark + person. No elision. The aspects remain separate particles; passive participation is only usable with a transitive reading. See [03_Conjugation](conjugation.md). The tables give morphological availability, not a usage certificate or audio validation.
+Formula: temporal prefix + radical + fashion mark + person. No elision. The aspects remain separate particles; passive participation is only usable with a transitive reading. See [03_Conjugation](linguistics.md#conjugation). The tables give morphological availability, not a usage certificate or audio validation.
 
 ## aelunar — shine
 

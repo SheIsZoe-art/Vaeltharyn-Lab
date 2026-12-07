@@ -2,7 +2,7 @@
 
 Version 1.1.0. **256 verbes**, chacun avec 54 formes finies : **13,824 formes**. Ces formes ne sont pas comptées comme entrées du dictionnaire. Les 83 verbes initiaux sont conservés. Les nouveaux verbes ont le statut d’extension proposée.
 
-Formule : préfixe temporel + radical + marque de mode + personne. Aucune élision. Les aspects restent des particules séparées ; le participe passif n’est utilisable qu’avec une lecture transitive. Voir [03_Conjugaison](conjugation.md). Les tableaux donnent une disponibilité morphologique, pas une attestation d’usage ni une validation audio.
+Formule : préfixe temporel + radical + marque de mode + personne. Aucune élision. Les aspects restent des particules séparées ; le participe passif n’est utilisable qu’avec une lecture transitive. Voir [03_Conjugaison](linguistics.md#conjugation). Les tableaux donnent une disponibilité morphologique, pas une attestation d’usage ni une validation audio.
 
 ## aelunar — briller
 
