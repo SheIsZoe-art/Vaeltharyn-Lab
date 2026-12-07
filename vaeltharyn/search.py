@@ -117,7 +117,7 @@ def compact_entry(raw):
     out['review']=e.get('review','');out['valency_en']=e.get('valency_en','')
     return {k:v for k,v in out.items() if v!=''}
 
-def lookup(root,lang,terms,limit=8,mode='exact',full=False):
+def lookup(root,lang,terms,limit=8,mode='exact',full=False,context=False):
     m=manifest(root);db=connect(root,m);results={}
     try:
         for term in terms:
@@ -151,6 +151,9 @@ def lookup(root,lang,terms,limit=8,mode='exact',full=False):
                     payload=raw if full else {k:v for k,v in raw.items() if k not in ('aliases','analyses_lexicales')}
                     payload=dict(payload,alias_matches=[r for r in raw['aliases'] if r['lang']==lang and (value in norm(r['term']) if mode=='contains' else norm(r['term']).startswith(value) if mode=='prefix' else norm(r['term'])==value)])
                 result[target].append(payload)
+            if context:
+                result['entries_truncated']=result['total']>len(result['entries'])
+                result['expressions_truncated']=result['expression_total']>len(result['expressions'])
             results[term]=result
     finally:db.close()
     catalog=json.loads((root/m['references']).read_text(encoding='utf-8'))
@@ -167,7 +170,7 @@ def main(argv=None):
     parser.add_argument('terms',nargs='*');parser.add_argument('--lang',choices=['fr','en','vh'])
     parser.add_argument('--root',type=Path);parser.add_argument('--limit',type=int,default=8);parser.add_argument('--full',action='store_true')
     group=parser.add_mutually_exclusive_group();group.add_argument('--contains',action='store_true');group.add_argument('--prefix',action='store_true')
-    parser.add_argument('--info',action='store_true');parser.add_argument('--build-index',action='store_true')
+    parser.add_argument('--context',action='store_true',help='Compact JSON for agents with explicit truncation flags');parser.add_argument('--info',action='store_true');parser.add_argument('--build-index',action='store_true')
     a=parser.parse_args(argv)
     if not 1<=a.limit<=100:parser.error('--limit must be between 1 and 100')
     try:
@@ -176,8 +179,8 @@ def main(argv=None):
         elif a.info:out=manifest(root)
         else:
             if not a.terms or not a.lang:parser.error('Provide --lang and at least one term')
-            out=lookup(root,a.lang,a.terms,a.limit,'contains' if a.contains else 'prefix' if a.prefix else 'exact',a.full)
-        print(json.dumps(out,ensure_ascii=False,indent=2))
+            out=lookup(root,a.lang,a.terms,a.limit,'contains' if a.contains else 'prefix' if a.prefix else 'exact',a.full,a.context)
+        print(json.dumps(out,ensure_ascii=False,separators=(',',':')) if a.context else json.dumps(out,ensure_ascii=False,indent=2))
     except (OSError,ValueError,KeyError,sqlite3.Error,csv.Error) as error:parser.exit(2,f'Corpus error: {error}\n')
 
 if __name__=='__main__':main()
