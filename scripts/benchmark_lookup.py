@@ -32,6 +32,17 @@ def main():
             timing[mode]=round(statistics.median(values)*1000,2)
         assert answers['linear']==answers['indexed']
         results.append({'lang':lang,'terms':terms,'median_ms':timing,'speedup':round(timing['linear']/timing['indexed'],1)})
-    report={'method':'Exact lexical candidate IDs; full CLI wall time including Python startup, one warm-up and three measured runs. Indexed lookup also consults expression registries. Same source inputs; no historical Git objects required. Local timings, not a universal guarantee.','structure_version':manifest(ROOT)['structure_version'],'results':results}
+    context_sizes=[]
+    for lang,terms in [('fr',['âme','feu','vie','silence','désir']),('en',['fire','heart','whisper','anger'])]:
+        normal=lookup(ROOT,lang,terms)
+        compact=lookup(ROOT,lang,terms,context=True)
+        for item in compact['results'].values():
+            item.pop('entries_truncated');item.pop('expressions_truncated')
+        assert normal==compact
+        compact=lookup(ROOT,lang,terms,context=True)
+        pretty=json.dumps(normal,ensure_ascii=False,indent=2)
+        small=json.dumps(compact,ensure_ascii=False,separators=(',',':'))
+        context_sizes.append({'lang':lang,'terms':terms,'pretty_bytes':len(pretty.encode()),'compact_bytes':len(small.encode()),'reduction_percent':round(100*(1-len(small.encode())/len(pretty.encode())),2)})
+    report={'context_output_bytes':context_sizes,'method':'Exact lexical candidate IDs; full CLI wall time including Python startup, one warm-up and three measured runs. Indexed lookup also consults expression registries. Same source inputs; no historical Git objects required. Local timings, not a universal guarantee.','structure_version':manifest(ROOT)['structure_version'],'results':results}
     (ROOT/'docs/quality').mkdir(exist_ok=True);(ROOT/'docs/quality/lookup-benchmark.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8');print(json.dumps(report,ensure_ascii=False,indent=2))
 if __name__=='__main__':main()
