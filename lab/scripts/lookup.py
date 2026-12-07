@@ -79,10 +79,10 @@ def entry(identity,limit=8,include_quarantined=False):
   links=link_result(db,"target_id=? AND target_kind='lexeme'",[identity],limit,include_quarantined)
   changes=[json.loads(p) for p, in db.execute("SELECT d.payload FROM decisions d JOIN dependencies x ON x.decision_id=d.id WHERE x.canonical_id=? AND d.kind='proposal' ORDER BY d.id",(identity,))]
  return {'schema_version':SCHEMA,'canonical_entry':json.loads(row[0]),'correspondences':links,'proposed_changes':changes,'canonical_data_modified':False}
-def query(lang,terms,include_proposals=False,include_sources=False,limit=8,include_alignments=False,include_quarantined=False):
+def query(lang,terms,include_proposals=False,include_sources=False,limit=8,include_alignments=False,include_quarantined=False,context=False):
  if not 1<=limit<=100:raise ValueError('limit must be between 1 and 100')
  from edition import query as edition_query
- result={'schema_version':SCHEMA,'baseline':lookup(REPO,lang,terms,limit),'proposal_mode':include_proposals,'proposals':{},'documented_contexts':{},'source_candidates':{},'correspondences':{},'warning':'Form/POS candidates and written context checks do not establish validated semantic equivalence.'}
+ result={'schema_version':SCHEMA,'baseline':lookup(REPO,lang,terms,limit,context=context),'proposal_mode':include_proposals,'proposals':{},'documented_contexts':{},'source_candidates':{},'correspondences':{},'warning':'Form/POS candidates and written context checks do not establish validated semantic equivalence.'}
  if include_proposals:
   resolved={r['case_id']:r for r in read(LAB/'edition/resolutions.json')}
   for term in terms:
@@ -116,6 +116,9 @@ def query(lang,terms,include_proposals=False,include_sources=False,limit=8,inclu
      records.append(record)
     result['source_candidates'][term]={'total':total,'items':records}
  result['lab_dictionary']=edition_query(lang,terms,limit)
+ if context:
+  for item in result['lab_dictionary']['results'].values():
+   item['entries_truncated']=item['total']>len(item['entries'])
  return result
 def export():
  target=LAB/'dist';target.mkdir(exist_ok=True);output=target/'vaeltharyn-lab-0.3.0-review.zip'
@@ -135,7 +138,7 @@ def export():
 def main():
  parser=argparse.ArgumentParser(description=__doc__);subs=parser.add_subparsers(dest='command',required=True)
  for command in ('fetch','report','export'):subs.add_parser(command)
- q=subs.add_parser('query');q.add_argument('--lang',choices=['fr','en','vh'],required=True);q.add_argument('--proposals',action='store_true');q.add_argument('--source-candidates',action='store_true');q.add_argument('--alignments',action='store_true');q.add_argument('--include-quarantined',action='store_true');q.add_argument('--limit',type=int,default=8);q.add_argument('terms',nargs='+')
+ q=subs.add_parser('query');q.add_argument('--lang',choices=['fr','en','vh'],required=True);q.add_argument('--proposals',action='store_true');q.add_argument('--source-candidates',action='store_true');q.add_argument('--alignments',action='store_true');q.add_argument('--include-quarantined',action='store_true');q.add_argument('--context',action='store_true');q.add_argument('--limit',type=int,default=8);q.add_argument('terms',nargs='+')
  e=subs.add_parser('entry');e.add_argument('identity');e.add_argument('--limit',type=int,default=8);e.add_argument('--include-quarantined',action='store_true')
  args=parser.parse_args()
  try:
@@ -143,7 +146,7 @@ def main():
   elif args.command=='report':out={'coverage':read(LAB/'reports/coverage.json'),'review':read(LAB/'reports/review-checks.json'),'experimental_dictionary':read(LAB/'reports/edition.json')}
   elif args.command=='export':out=export()
   elif args.command=='entry':out=entry(args.identity,args.limit,args.include_quarantined)
-  else:out=query(args.lang,args.terms,args.proposals,args.source_candidates,args.limit,args.alignments,args.include_quarantined)
-  print(json.dumps(out,ensure_ascii=False,indent=2))
+  else:out=query(args.lang,args.terms,args.proposals,args.source_candidates,args.limit,args.alignments,args.include_quarantined,args.context)
+  print(json.dumps(out,ensure_ascii=False,separators=(',',':')) if getattr(args,'context',False) else json.dumps(out,ensure_ascii=False,indent=2))
  except (OSError,ValueError,KeyError,sqlite3.Error,AssertionError) as error:parser.exit(2,str(error)+'\n')
 if __name__=='__main__':main()
