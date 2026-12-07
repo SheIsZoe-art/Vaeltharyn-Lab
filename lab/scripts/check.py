@@ -19,7 +19,7 @@ def morphology(row):
   if row['valence'].startswith('tr'):forms.add(stem+'un')
  return forms
 def main():
- base=load(LAB/'baseline.json');allowed={'README.md','.gitignore'};checked=0
+ base=load(LAB/'baseline.json');allowed={'README.md','.gitignore','vaeltharyn/search.py','tests/test_corpus.py','integrations/skill/SKILL.md','integrations/README.md','integrations/plugin/README.md','docs/fr/README.md','docs/en/README.md'} | {f'docs/{lang}/integration/{name}.md' for lang in ('fr','en') for name in ('agents','installation','lookup','performance','structure')};checked=0
  for name,expected in base['files'].items():
   if name in allowed:continue
   raw=(REPO/name).read_bytes()

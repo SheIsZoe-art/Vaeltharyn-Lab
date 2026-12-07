@@ -7,4 +7,4 @@
 `python scripts/build_distribution.py` generates both standalone packages, their shared runtime and indexed corpus, plus the Codex compatibility manifest. The embedded skill name is `translate-vaeltharyn`; the standalone name is `vaeltharyn-traducteur`. Their linguistic content is identical.
 
 Les deux variantes sont construites depuis une seule source. Les paquets sont publiés dans une Release ; `dist/` reste hors Git.
-[FR](../docs/fr/integration/installation.md) · [EN](../docs/en/integration/installation.md).
+[FR](../docs/fr/integration/README.md#installation) · [EN](../docs/en/integration/README.md#installation).
