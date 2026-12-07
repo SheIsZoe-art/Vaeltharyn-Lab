@@ -1,5 +1,6 @@
 """Indexed lookup; source CSV and JSON remain authoritative."""
 import argparse, csv, hashlib, json, os, sqlite3, sys, tempfile, unicodedata
+from itertools import zip_longest
 from pathlib import Path
 from contextlib import closing
 from .resources import root_path, manifest
@@ -65,14 +66,16 @@ def build(root, destination=None):
                     if any(extra in term for term in unique):continue
                     if extra not in extra_ids:extra_ids[extra]=db.execute('INSERT INTO extra_values(value) VALUES(?)',(extra,)).lastrowid
                     db.execute('INSERT OR IGNORE INTO extra_links VALUES(?,?,?)',(lang,record_id,extra_ids[extra]))
-        fr=list(rows(root/m['lexicon']['fr']['detailed'])); en=list(rows(root/m['lexicon']['en']['detailed']))
-        if len(fr)!=len(en) or len(fr)!=m['counts']['entries']:raise ValueError('Lexicon count mismatch')
+        fr=rows(root/m['lexicon']['fr']['detailed']); en=rows(root/m['lexicon']['en']['detailed'])
+        entry_count=0
         lexical_aliases={}
         for alias in json.loads((root/m['aliases']).read_text(encoding='utf-8')):
             for target in alias['targets']:
                 if target['registry']=='lexicon':
                     lexical_aliases.setdefault(target['key'],[]).append({k:v for k,v in alias.items() if k!='targets'})
-        for f,e in zip(fr,en):
+        for f,e in zip_longest(fr,en):
+            if f is None or e is None:raise ValueError('Lexicon count mismatch')
+            entry_count+=1
             if f['id']!=e['id']:raise ValueError('Bilingual ID mismatch')
             attached=lexical_aliases.get(f['id'],[])
             terms={'vh':[f['mot']],'fr':[f['francais'],f['sens']],'en':[e['english_headword'],e['meaning']]}
@@ -80,11 +83,12 @@ def build(root, destination=None):
             payload={'fr':f,'en':e}
             if attached:payload['aliases']=attached
             insert('entry',f['id'],payload,terms,{'fr':[f.get('definition_fr',''),f.get('note','')],'en':[e.get('definition_en',''),e.get('note','')]})
+        if entry_count!=m['counts']['entries']:raise ValueError('Lexicon count mismatch')
         count=0
         for key,payload,terms in expressions(root,m):
             insert('expression',key,payload,terms,{'fr':payload.get('note_fr',''),'en':payload.get('note_en','')});count+=1
         db.executescript('CREATE INDEX exact_lookup ON terms(lang,term); CREATE INDEX extra_language ON extra_links(lang,value_id);')
-        meta={'schema_version':SCHEMA,'fingerprint':stamp,'corpus_version':m['corpus_version'],'entries':len(fr),'expressions':count,'source_sha256':{p:hashlib.sha256((root/p).read_bytes()).hexdigest() for p in sources(root,m)}}
+        meta={'schema_version':SCHEMA,'fingerprint':stamp,'corpus_version':m['corpus_version'],'entries':entry_count,'expressions':count,'source_sha256':{p:hashlib.sha256((root/p).read_bytes()).hexdigest() for p in sources(root,m)}}
         db.executemany('INSERT INTO meta VALUES(?,?)',[(k,json.dumps(v,ensure_ascii=False)) for k,v in meta.items()]);db.commit()
         assert db.execute('PRAGMA quick_check').fetchone()[0]=='ok'
         db.close();os.replace(tmp,destination)
