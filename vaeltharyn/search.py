@@ -165,18 +165,38 @@ def lookup(root,lang,terms,limit=8,mode='exact',full=False,context=False):
         for expression in result['expressions']:selected.update(expression.get('references',[]))
     return {'corpus_root':str(root),'edition':m['corpus_version'],'structure_version':m['structure_version'],'mode':mode,'results':results,'references':{r['id']:r for r in catalog if r['id'] in selected}}
 
+def paradigm(root,lang,words):
+    """Retrieve only requested attested tables; never infer lexical validity."""
+    m=manifest(root)
+    path=root/m['resources']['paradigms'][lang]
+    wanted={norm(word):word for word in words}
+    results={word:None for word in words}
+    current=None
+    with path.open(encoding='utf-8') as stream:
+        for line in stream:
+            if line.startswith('## '):
+                lemma=line[3:].strip().split(' — ',1)[0].split(' – ',1)[0]
+                current=wanted.get(norm(lemma))
+                if current is not None:results[current]=line
+            elif current is not None:
+                results[current]+=line
+    return {'edition':m['corpus_version'],'language':lang,'paradigms':results,'scope':'Written reference tables only; missing table does not imply invalid verb.'}
+
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('terms',nargs='*');parser.add_argument('--lang',choices=['fr','en','vh'])
     parser.add_argument('--root',type=Path);parser.add_argument('--limit',type=int,default=8);parser.add_argument('--full',action='store_true')
     group=parser.add_mutually_exclusive_group();group.add_argument('--contains',action='store_true');group.add_argument('--prefix',action='store_true')
-    parser.add_argument('--context',action='store_true',help='Compact JSON for agents with explicit truncation flags');parser.add_argument('--info',action='store_true');parser.add_argument('--build-index',action='store_true')
+    parser.add_argument('--paradigm',action='store_true',help='Retrieve selected written verb tables');parser.add_argument('--context',action='store_true',help='Compact JSON for agents with explicit truncation flags');parser.add_argument('--info',action='store_true');parser.add_argument('--build-index',action='store_true')
     a=parser.parse_args(argv)
     if not 1<=a.limit<=100:parser.error('--limit must be between 1 and 100')
     try:
         root=root_path(a.root)
         if a.build_index:out={'index':str(build(root))}
         elif a.info:out=manifest(root)
+        elif a.paradigm:
+            if a.lang not in ('fr','en') or not a.terms:parser.error('--paradigm requires --lang fr or en and verb lemmas')
+            out=paradigm(root,a.lang,a.terms)
         else:
             if not a.terms or not a.lang:parser.error('Provide --lang and at least one term')
             out=lookup(root,a.lang,a.terms,a.limit,'contains' if a.contains else 'prefix' if a.prefix else 'exact',a.full,a.context)
