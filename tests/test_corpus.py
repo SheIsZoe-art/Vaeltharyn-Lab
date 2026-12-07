@@ -66,6 +66,14 @@ class CorpusTests(unittest.TestCase):
   r=lookup(ROOT,'fr',['Gognand'],100)['results']['Gognand'];self.assertTrue(any(not e['vaeltharyn'] for e in r['expressions']))
   r=lookup(ROOT,'vh',['Thalen moelom!'],100)['results']['Thalen moelom!'];self.assertTrue({'weird_warning','unusual'}<={e.get('key') for e in r['expressions']})
   self.assertEqual(lookup(ROOT,'en',['zoea'])['results']['zoea']['entries'][0]['word'],'soethik')
+ def test_context_output_preserves_records(self):
+  terms=['faim','désir','cœur','silence']
+  original=lookup(ROOT,'fr',terms,limit=1)
+  compact=lookup(ROOT,'fr',terms,limit=1,context=True)
+  for result in compact['results'].values():
+   self.assertEqual(result.pop('entries_truncated'),result['total']>len(result['entries']))
+   self.assertEqual(result.pop('expressions_truncated'),result['expression_total']>len(result['expressions']))
+  self.assertEqual(original,compact)
  def test_contains_and_prefix(self):
   result=lookup(ROOT,'en',['teachings'],100,mode='contains')['results']['teachings']
   self.assertTrue(any(e['word']=='taemdhyn' for e in result['entries']))
