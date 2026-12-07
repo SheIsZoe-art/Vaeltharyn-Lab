@@ -22,6 +22,16 @@ class LaboratoryTests(unittest.TestCase):
   report=json.loads((LAB/'reports/data-integrity.json').read_text())
   self.assertEqual(len(report),4)
   for name,sha in report.items():self.assertEqual(hashlib.sha256((LAB.parent/name).read_bytes()).hexdigest(),sha)
+ def test_compact_query_preserves_experimental_records(self):
+  terms=['culpabilité ressentie','plausibilité']
+  normal=query('fr',terms,limit=1)
+  compact=query('fr',terms,limit=1,context=True)
+  for item in compact['baseline']['results'].values():
+   self.assertEqual(item.pop('entries_truncated'),item['total']>len(item['entries']))
+   self.assertEqual(item.pop('expressions_truncated'),item['expression_total']>len(item['expressions']))
+  for item in compact['lab_dictionary']['results'].values():
+   self.assertEqual(item.pop('entries_truncated'),item['total']>len(item['entries']))
+  self.assertEqual(normal,compact)
  def test_proposals_are_opt_in(self):
   term='Je pige.';default=query('fr',[term]);self.assertFalse(default['proposal_mode']);self.assertEqual(default['proposals'],{})
   explicit=query('fr',[term],True);items=explicit['proposals'][term]['items'];self.assertEqual(items[0]['forms']['vh'],'Mi sendraerem se.');self.assertFalse(items[0]['human_validated'])
